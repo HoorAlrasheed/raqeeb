@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Raqeeb.Api/Raqeeb.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Raqeeb.Api.Tests/Raqeeb.Api.Tests.csproj" />
+  </Folder>
+</Solution>

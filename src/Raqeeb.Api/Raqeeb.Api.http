@@ -1,0 +1,201 @@
+# Raqeeb API: a full walkthrough of one AI tool's life.
+# Open in VS Code with the REST Client extension and send the requests from top to bottom.
+# Each login saves its token, so the requests below it need no copy and paste.
+# Demo accounts are created in Development with the password from your User Secrets (Seed:DemoPassword).
+
+@host = http://localhost:5080
+@password = Demo@Pass123
+
+### ---------------------------------------------------------------
+### 1) Sign in as each role
+### ---------------------------------------------------------------
+
+# @name leadLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "lead.finance@raqeeb.demo", "password": "{{password}}" }
+
+###
+
+# @name officer1Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "risk.officer1@raqeeb.demo", "password": "{{password}}" }
+
+###
+
+# @name officer2Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "risk.officer2@raqeeb.demo", "password": "{{password}}" }
+
+###
+
+# @name employeeLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "employee.finance@raqeeb.demo", "password": "{{password}}" }
+
+###
+
+# @name auditorLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "auditor@raqeeb.demo", "password": "{{password}}" }
+
+###
+
+@leadToken = {{leadLogin.response.body.$.accessToken}}
+@officer1Token = {{officer1Login.response.body.$.accessToken}}
+@officer2Token = {{officer2Login.response.body.$.accessToken}}
+@employeeToken = {{employeeLogin.response.body.$.accessToken}}
+@auditorToken = {{auditorLogin.response.body.$.accessToken}}
+
+### ---------------------------------------------------------------
+### 2) The Finance lead requests a tool
+### ---------------------------------------------------------------
+
+# @name newTool
+POST {{host}}/api/tools
+Authorization: Bearer {{leadToken}}
+Content-Type: application/json
+
+{
+  "name": "Invoice Reader",
+  "vendor": "Acme AI",
+  "purpose": "Reads supplier invoices and extracts totals and due dates.",
+  "processesPersonalData": true
+}
+
+###
+
+@toolId = {{newTool.response.body.$.id}}
+
+### ---------------------------------------------------------------
+### 3) Risk officers assess and approve it (high risk needs two)
+### ---------------------------------------------------------------
+
+POST {{host}}/api/tools/{{toolId}}/assessment
+Authorization: Bearer {{officer1Token}}
+Content-Type: application/json
+
+{ "riskLevel": "High", "notes": "Handles supplier bank details; high risk under the national framework." }
+
+###
+
+POST {{host}}/api/tools/{{toolId}}/reviews
+Authorization: Bearer {{officer1Token}}
+Content-Type: application/json
+
+{ "decision": "Approve", "notes": "Vendor passed our security questionnaire." }
+
+###
+
+# Still PendingReview after one approval. The second officer completes it:
+POST {{host}}/api/tools/{{toolId}}/reviews
+Authorization: Bearer {{officer2Token}}
+Content-Type: application/json
+
+{ "decision": "Approve", "notes": "Data stays in-region. Approved." }
+
+### ---------------------------------------------------------------
+### 4) The lead issues a key and the tool is used through the gateway
+### ---------------------------------------------------------------
+
+# @name newKey
+POST {{host}}/api/tools/{{toolId}}/keys
+Authorization: Bearer {{leadToken}}
+Content-Type: application/json
+
+{ "name": "Accounts payable bot", "dailyLimit": 3, "expiresInDays": 30 }
+
+###
+
+@apiKey = {{newKey.response.body.$.key}}
+
+# Send this four times: the fourth call returns 429 with a Retry-After header.
+POST {{host}}/api/gateway/invoke
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{ "prompt": "Extract the total and due date from this invoice." }
+
+###
+
+GET {{host}}/api/tools/{{toolId}}/keys
+Authorization: Bearer {{leadToken}}
+
+### ---------------------------------------------------------------
+### 5) An employee reports a critical incident: the tool is suspended
+### ---------------------------------------------------------------
+
+# @name incident
+POST {{host}}/api/tools/{{toolId}}/incidents
+Authorization: Bearer {{employeeToken}}
+Content-Type: application/json
+
+{
+  "severity": "Critical",
+  "category": "Privacy",
+  "description": "The tool included another supplier's bank account in its answer."
+}
+
+###
+
+# The gateway now refuses the key with 403:
+POST {{host}}/api/gateway/invoke
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{ "prompt": "Extract the total." }
+
+###
+
+# Reinstating fails with 409 while the critical incident is open:
+POST {{host}}/api/tools/{{toolId}}/reinstatement
+Authorization: Bearer {{officer1Token}}
+
+###
+
+POST {{host}}/api/incidents/{{incident.response.body.$.id}}/resolution
+Authorization: Bearer {{officer1Token}}
+Content-Type: application/json
+
+{ "notes": "Vendor patched data isolation; re-tested with 200 invoices." }
+
+###
+
+# Now it succeeds, and the same key works again:
+POST {{host}}/api/tools/{{toolId}}/reinstatement
+Authorization: Bearer {{officer1Token}}
+
+### ---------------------------------------------------------------
+### 6) Oversight: audit trail, dashboard, personal data
+### ---------------------------------------------------------------
+
+GET {{host}}/api/audit-logs?entityType=AiTool&entityId={{toolId}}
+Authorization: Bearer {{auditorToken}}
+
+###
+
+GET {{host}}/api/dashboard
+Authorization: Bearer {{auditorToken}}
+
+###
+
+GET {{host}}/api/tools?status=Approved&riskLevel=High&page=1&pageSize=10
+Authorization: Bearer {{officer1Token}}
+
+###
+
+GET {{host}}/api/accounts/me/data-export
+Authorization: Bearer {{employeeToken}}
+
+###
+
+GET {{host}}/health
