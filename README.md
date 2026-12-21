@@ -1,6 +1,13 @@
-# Raqeeb — AI Usage Governance API
+<p align="center">
+  <img src="docs/banner.svg" alt="Raqeeb — AI usage governance for organizations" width="100%">
+</p>
 
-![CI](https://github.com/HoorAlrasheed/raqeeb/actions/workflows/ci.yml/badge.svg)
+<p align="center">
+  <a href="https://github.com/HoorAlrasheed/raqeeb/actions/workflows/ci.yml"><img src="https://github.com/HoorAlrasheed/raqeeb/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
+  <img src="https://img.shields.io/badge/ASP.NET%20Core-Web%20API-0B1A33" alt="ASP.NET Core Web API">
+  <img src="https://img.shields.io/badge/tests-72%20passing-2E9E8F" alt="72 tests passing">
+</p>
 
 **Raqeeb** (Arabic for *overseer*) is a backend that lets an organization adopt AI tools safely.
 Departments request the AI tools they want to use, risk officers classify each one on a four-level
@@ -8,11 +15,7 @@ risk scale and approve or reject it, approved tools are reached only through a m
 per-key daily limits, employees report incidents that can suspend a tool automatically, and every
 step is written to an append-only audit trail.
 
-It is my end-of-program project for the **ASP.NET Core Web API** program at Tuwaiq Academy.
-It takes everything the course covered and goes further, toward what a production governance
-service would need.
-
-> Raqeeb is an independent learning project. It is not affiliated with any organization, and the
+> Raqeeb is an independent project. It is not affiliated with any organization, and the
 > gateway returns simulated model output instead of calling a real AI provider.
 
 ---
@@ -163,8 +166,6 @@ The suite covers authentication and token rotation, lockout and rate limiting, e
 rule above, department scoping, concurrent quota use, automatic suspension and reinstatement, SLA
 deadlines, the audit trail's immutability and the dashboard.
 
-## Credits
+## Author
 
-Built by **Hoor Alrasheed** after the ASP.NET Core Web API program at
-[Tuwaiq Academy](https://tuwaiq.edu.sa). The course project it builds on is in the instructor's
-[course repository](https://github.com/OmarInCS/tuwaiq-asp-api-20261206).
+**Hoor Yaser Alrasheed** · [GitHub](https://github.com/HoorAlrasheed) · [LinkedIn](https://www.linkedin.com/in/hoor-alrasheed-676b27331)
